@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quillmont release training, September 2026</title>
+<style>
+:root{
+  --ink:#23395B; --ink-soft:#E4EAF3; --page:#F6F8FB; --surface:#FFFFFF; --text:#1F2733; --muted:#5A6576;
+  --line:#D6DCE5; --amber:#9A5B00; --amber-bg:#FFF3DF; --right:#2E7D5B; --right-bg:#E5F3EC; --wrong:#B3261E; --wrong-bg:#FBE9E7;
+  --serif:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#9DB8E3; --ink-soft:#1F2B3D; --page:#10151D; --surface:#171E29; --text:#E3E8EF; --muted:#9AA6B6;
+  --line:#2C3747; --amber:#F2B35A; --amber-bg:#2E2414; --right:#6CC79B; --right-bg:#15291F; --wrong:#F28B82; --wrong-bg:#2E1716;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --ink:#9DB8E3; --ink-soft:#1F2B3D; --page:#10151D; --surface:#171E29; --text:#E3E8EF; --muted:#9AA6B6;
+  --line:#2C3747; --amber:#F2B35A; --amber-bg:#2E2414; --right:#6CC79B; --right-bg:#15291F; --wrong:#F28B82; --wrong-bg:#2E1716;
+  color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.55 var(--sans)}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 56px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.brand{font-family:var(--serif);color:var(--ink);font-size:15px;margin:0 0 4px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(28px,4.5vw,38px);line-height:1.15;margin:0;color:var(--text)}
+.sub{color:var(--muted);margin:6px 0 0}
+.controls{display:flex;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;color:var(--text);font:inherit;padding:8px 16px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.deadline{margin:26px 0 8px;border-left:6px solid var(--amber);background:var(--amber-bg);padding:16px 20px;border-radius:0 8px 8px 0}
+.deadline strong{font-family:var(--serif);font-size:24px;color:var(--amber);display:block;line-height:1.2}
+.deadline p{margin:6px 0 0}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:26px 0 20px;overflow-x:auto}
+nav button{border:0;background:none;font:inherit;color:var(--muted);padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+h2{font-family:var(--serif);font-weight:600;font-size:22px;margin:0 0 6px}
+.intro{color:var(--muted);margin:0 0 18px}
+.lesson{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:16px 20px;margin:0 0 12px}
+.lesson.breaking,.lesson.deadline-card{border-left-color:var(--amber)}
+.lesson h3{font-family:var(--serif);font-size:19px;margin:0}
+.flag{display:inline-block;color:var(--amber);font-weight:600;font-size:14px;margin-top:2px}
+.lesson dl{margin:10px 0 0;display:grid;grid-template-columns:150px 1fr;gap:6px 14px}
+.lesson dt{color:var(--muted)}
+.lesson dd{margin:0}
+.lesson dd.todo{font-weight:600}
+.src{color:var(--muted);font-size:14px;margin-top:8px}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:0 0 14px}
+.qcard p.qtext{font-weight:600;margin:0 0 10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--page);color:var(--text);font:inherit;border-radius:6px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt[disabled]{cursor:default}
+.opt.right{background:var(--right-bg);border-color:var(--right)}
+.opt.wrong{background:var(--wrong-bg);border-color:var(--wrong)}
+.feedback{margin:10px 0 0}
+.feedback b.ok{color:var(--right)} .feedback b.no{color:var(--wrong)}
+.score{display:flex;gap:14px;align-items:center;margin:4px 0 0}
+.score button{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 20px;margin:0 0 12px}
+.pcard .who{color:var(--muted);font-size:14px;margin:0}
+.pcard .ask{font-family:var(--serif);font-size:18px;margin:2px 0 10px}
+details p{margin:0}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+details[open] summary{margin-bottom:8px}
+.search{width:100%;max-width:360px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;margin:0 0 14px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;white-space:nowrap}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (max-width:600px){.lesson dl{grid-template-columns:1fr}.lesson dt{margin-top:6px}table{min-width:0}thead{display:none}tr{display:block;padding:10px 14px;border-bottom:1px solid var(--line)}tr:last-child{border-bottom:0}td{display:block;padding:2px 0;border:0;white-space:normal}td:first-child{white-space:normal}td:nth-child(3){color:var(--muted)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <p class="brand">Quillmont Product Enablement</p>
+    <h1>Release training, September 2026</h1>
+    <p class="sub">Releases 2026.18 and 2026.19, and the client deadlines that are still open.</p>
+  </div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Choose your team">
+      <button type="button" data-role="delivery" aria-pressed="true">Delivery</button>
+      <button type="button" data-role="sales" aria-pressed="false">Sales</button>
+    </div>
+    <button type="button" class="theme" id="theme" aria-label="Switch light or dark mode">Dark mode</button>
+  </div>
+</header>
+
+<div class="deadline" role="note">
+  <strong>30 September 2026: two-factor login</strong>
+  <p id="deadline-text"></p>
+</div>
+
+<nav role="tablist" aria-label="Training sections">
+  <button role="tab" data-tab="lessons" aria-selected="true">Lessons</button>
+  <button role="tab" data-tab="quiz" aria-selected="false">Quiz</button>
+  <button role="tab" data-tab="practice" aria-selected="false">Practice</button>
+  <button role="tab" data-tab="glossary" aria-selected="false">Glossary</button>
+</nav>
+
+<main id="main" aria-live="polite"></main>
+
+<footer>
+  Content drafted with AI (Claude) from the reviewed release digests, the monthly briefs, the knowledge base and the glossary, and reviewed by a person.
+  Quillmont is a fictional company. Next step: a live AI practice partner.
+</footer>
+</div>
+
+<script type="application/json" id="training-content">
+{
+ "month": "September 2026",
+ "as_of": "14 September 2026",
+ "releases": [
+  "2026.18",
+  "2026.19"
+ ],
+ "lessons": [
+  {
+   "id": "R17-1",
+   "kind": "deadline",
+   "title": "Two-factor login for the client portal",
+   "flag": "Deadline 30 September 2026",
+   "what": "Every client portal user must log in with a second factor: an authenticator app or SMS.",
+   "why": "Users without a second factor cannot log in after 30 September 2026.",
+   "delivery": "Make sure client admins have asked their portal users to set it up. KB-08 is being updated.",
+   "sales": "“Please make sure your portal users set up the second login step before 30 September 2026.”",
+   "source": "R17-1, release 2026.17"
+  },
+  {
+   "id": "R18-1",
+   "kind": "breaking",
+   "title": "CSV v1 import format retired",
+   "flag": "Breaking change, by 31 December 2026",
+   "what": "Quillmont no longer accepts the CSV v1 import format after 31 December 2026.",
+   "why": "Custodian imports that still use CSV v1 stop working after that date.",
+   "delivery": "Switch every custodian connection that still uses CSV v1 to CSV v2 in its import settings. KB-05 is being updated.",
+   "sales": "Nothing for clients to do; Delivery switches the connections.",
+   "source": "R18-1, release 2026.18"
+  },
+  {
+   "id": "R18-2",
+   "kind": "change",
+   "title": "Reporting currency on the cover page",
+   "flag": "",
+   "what": "The cover page of every client report now shows the reporting currency.",
+   "why": "A report is clear on its own when a client shares it.",
+   "delivery": "Nothing to set up; on by default. See KB-02.",
+   "sales": "“Your reports now show the reporting currency on the cover page.”",
+   "source": "R18-2, release 2026.18"
+  },
+  {
+   "id": "R18-3",
+   "kind": "change",
+   "title": "Guideline check results in the client portal",
+   "flag": "",
+   "what": "Clients can see the results of their investment guideline checks in the client portal.",
+   "why": "Clients can follow their guideline checks themselves.",
+   "delivery": "Switch on “Show guideline results” per client group. A help article is being prepared.",
+   "sales": "“Guideline check results can now be shown in your client portal. Ask us if you would like them.”",
+   "source": "R18-3, release 2026.18"
+  },
+  {
+   "id": "R19-1",
+   "kind": "change",
+   "title": "Performance attribution by asset class",
+   "flag": "",
+   "what": "Client reports can explain performance by asset class: how much came from allocation and how much from selection.",
+   "why": "Clients see what drove their return in each asset class.",
+   "delivery": "How to switch it on follows by 21 September 2026.",
+   "sales": "“Your report can now show what drove your performance in each asset class.”",
+   "source": "R19-1, release 2026.19"
+  },
+  {
+   "id": "R19-2",
+   "kind": "change",
+   "title": "Folders for documents in the client portal",
+   "flag": "",
+   "what": "Documents in the client portal can be organised in folders, for example by year or by account.",
+   "why": "Clients keep their documents in order.",
+   "delivery": "Setup details follow by 21 September 2026.",
+   "sales": "“Documents in the client portal can now be organised in folders.”",
+   "source": "R19-2, release 2026.19"
+  },
+  {
+   "id": "R19-3",
+   "kind": "change",
+   "title": "Fee invoices in the client’s language",
+   "flag": "",
+   "what": "Fee invoices are created in German or English, as set in the client’s profile.",
+   "why": "Clients receive invoices in their own language.",
+   "delivery": "Nothing to set up; on by default. The language comes from the client’s profile.",
+   "sales": "“Your fee invoices now come in the language set in your profile.”",
+   "source": "R19-3, release 2026.19"
+  }
+ ],
+ "quiz": {
+  "delivery": [
+   {
+    "q": "By when must every custodian connection still on CSV v1 be switched to CSV v2?",
+    "options": [
+     "21 September 2026",
+     "30 September 2026",
+     "31 December 2026",
+     "There is no deadline"
+    ],
+    "correct": 2,
+    "explain": "CSV v1 is no longer accepted after 31 December 2026.",
+    "source": "R18-1"
+   },
+   {
+    "q": "A client wants to see guideline results in the portal. What do you do?",
+    "options": [
+     "Nothing, it is on by default",
+     "Switch on “Show guideline results” for their client group",
+     "Ask the client to switch it on in their profile",
+     "Wait until 21 September 2026"
+    ],
+    "correct": 1,
+    "explain": "It is switched on per client group.",
+    "source": "R18-3"
+   },
+   {
+    "q": "What happens to portal users without a second factor after 30 September 2026?",
+    "options": [
+     "They get a reminder e-mail",
+     "They cannot log in",
+     "Their account is deleted",
+     "Nothing changes"
+    ],
+    "correct": 1,
+    "explain": "Users without a second factor cannot log in after that date.",
+    "source": "R17-1"
+   },
+   {
+    "q": "A colleague sends a client KB-05 to explain the CSV change. What should you know?",
+    "options": [
+     "KB-05 is being updated and does not mention the CSV v1 retirement yet",
+     "KB-05 is fully up to date",
+     "KB-05 was deleted",
+     "KB-05 is only for Sales"
+    ],
+    "correct": 0,
+    "explain": "The health check shows KB-05 is not yet updated for release 2026.18.",
+    "source": "Knowledge base health report"
+   },
+   {
+    "q": "Where does the language of a client’s fee invoices come from?",
+    "options": [
+     "The language of the client portal",
+     "The Sales contact’s choice",
+     "The language set in the client’s profile",
+     "Always German"
+    ],
+    "correct": 2,
+    "explain": "Invoices use the language set in the client’s profile.",
+    "source": "R19-3"
+   }
+  ],
+  "sales": [
+   {
+    "q": "By when must portal users set up two-factor login?",
+    "options": [
+     "30 September 2026",
+     "31 December 2026",
+     "14 September 2026",
+     "At their next password change"
+    ],
+    "correct": 0,
+    "explain": "After 30 September 2026, users without a second factor cannot log in.",
+    "source": "R17-1"
+   },
+   {
+    "q": "A client asks whether they can see their guideline results in the portal. The best answer is:",
+    "options": [
+     "“Yes, everyone sees them already.”",
+     "“Guideline check results can now be shown in your client portal. Ask us if you would like them.”",
+     "“We guarantee you will see them tomorrow.”",
+     "“That is not possible.”"
+    ],
+    "correct": 1,
+    "explain": "Results are switched on per client group, and we never promise dates.",
+    "source": "R18-3, tone guide"
+   },
+   {
+    "q": "What does performance attribution show a client?",
+    "options": [
+     "The fees they paid",
+     "How much of their return came from the choice of asset classes and how much from the investments chosen within them",
+     "Their ESG rating",
+     "Their tax position"
+    ],
+    "correct": 1,
+    "explain": "Attribution splits the return into an allocation effect and a selection effect.",
+    "source": "R19-1, glossary"
+   },
+   {
+    "q": "Which sentence should you NOT say about portal folders?",
+    "options": [
+     "“Documents in the client portal can now be organised in folders.”",
+     "“You can organise them by year or by account.”",
+     "“Your folders will definitely be set up by 21 September.”",
+     "“Ask us how folders could help you.”"
+    ],
+    "correct": 2,
+    "explain": "Setup details are still to follow; never promise a date to a client.",
+    "source": "Tone guide, Sales brief",
+    "not_say": true
+   },
+   {
+    "q": "Why does the cover page now show the reporting currency?",
+    "options": [
+     "Because of a new law",
+     "So a report is clear on its own when a client shares it",
+     "Because values changed",
+     "Only for German clients"
+    ],
+    "correct": 1,
+    "explain": "The currency makes a shared report clear on its own.",
+    "source": "R18-2, KB-02"
+   }
+  ]
+ },
+ "practice": {
+  "delivery": [
+   {
+    "who": "Client admin",
+    "q": "Our users suddenly have to set up an app to log in. Why?",
+    "a": "The client portal now requires two-factor login: a password plus an authenticator app or SMS. Users are asked to set it up at their next login. Please make sure all portal users do this before 30 September 2026. Without it, they cannot log in after that date."
+   },
+   {
+    "who": "Client operations team",
+    "q": "Our custodian files still come as CSV v1. Is that a problem?",
+    "a": "CSV v1 is accepted until 31 December 2026. Before then, we switch your custodian connections to CSV v2 in the import settings. CSV v2 contains the same data, plus transaction fees as a separate column."
+   },
+   {
+    "who": "Client admin",
+    "q": "Can our clients now see their guideline breaches in the portal?",
+    "a": "Yes, it can be switched on for each client group. Before we switch it on, let’s agree which client groups should see it."
+   }
+  ],
+  "sales": [
+   {
+    "who": "Client",
+    "q": "Why do I need to set up a second login step?",
+    "a": "The client portal now asks every user for a second login step: an authenticator app or SMS. You will be asked at your next login. Please set it up before 30 September 2026; without it, you cannot log in after that date."
+   },
+   {
+    "who": "Client",
+    "q": "Can I see what drove my performance this year?",
+    "a": "Reports can now explain performance by asset class: how much came from choosing asset classes and how much from the investments within them. Your Delivery contact will share how it is set up for you."
+   },
+   {
+    "who": "Client",
+    "q": "Why does my report suddenly show a currency on the cover?",
+    "a": "The cover page now shows the reporting currency, so your report is clear on its own, for example when you share it with your tax adviser."
+   }
+  ]
+ },
+ "glossary": [
+  {
+   "term": "Allocation effect",
+   "meaning": "The part of a return that comes from how money was split across asset classes",
+   "german": "Allokationseffekt"
+  },
+  {
+   "term": "Breaking change",
+   "meaning": "A change after which someone must act, by a date, or something stops working",
+   "german": "Änderung mit Handlungsbedarf"
+  },
+  {
+   "term": "Client group",
+   "meaning": "A set of portfolios that belong together, for example one family",
+   "german": "Mandantengruppe"
+  },
+  {
+   "term": "Custodian bank",
+   "meaning": "The bank that holds a client's assets and sends daily data",
+   "german": "Depotbank"
+  },
+  {
+   "term": "Custodian connection",
+   "meaning": "The set-up that imports one custodian bank's files into Quillmont",
+   "german": "Depotbank-Anbindung"
+  },
+  {
+   "term": "ESG rating",
+   "meaning": "A rating of how a holding scores on environmental, social and governance criteria",
+   "german": "ESG-Rating"
+  },
+  {
+   "term": "Fast track",
+   "meaning": "The short-notice route: minimum information before go-live, the rest within 5 working days after",
+   "german": "Schnellverfahren"
+  },
+  {
+   "term": "Fee schedule",
+   "meaning": "The rule that decides how much a client pays",
+   "german": "Gebührenmodell"
+  },
+  {
+   "term": "Go-live",
+   "meaning": "The day a release reaches clients",
+   "german": "Go-live"
+  },
+  {
+   "term": "Guideline breach",
+   "meaning": "A portfolio that breaks one of the client's investment guidelines",
+   "german": "Richtlinienverstoß"
+  },
+  {
+   "term": "Investment guideline",
+   "meaning": "A rule agreed with a client, for example \"at most 10% in one company\"",
+   "german": "Anlagerichtlinie"
+  },
+  {
+   "term": "Money-weighted return (MWR)",
+   "meaning": "The return of the client's money, including the timing of deposits and withdrawals",
+   "german": "Kapitalgewichtete Rendite"
+  },
+  {
+   "term": "Performance attribution",
+   "meaning": "Explaining where a return came from, for example allocation and selection",
+   "german": "Performance-Attribution"
+  },
+  {
+   "term": "Release",
+   "meaning": "The changes that go live together; one every two weeks",
+   "german": "Release"
+  },
+  {
+   "term": "Release digest",
+   "meaning": "The half-page summary of one release for Delivery and Sales",
+   "german": "Release-Übersicht"
+  },
+  {
+   "term": "Release item",
+   "meaning": "One change, described with the template",
+   "german": "Release-Eintrag"
+  },
+  {
+   "term": "Reporting currency",
+   "meaning": "The currency in which all values of a report are shown",
+   "german": "Berichtswährung"
+  },
+  {
+   "term": "Selection effect",
+   "meaning": "The part of a return that comes from the investments chosen within each asset class",
+   "german": "Selektionseffekt"
+  },
+  {
+   "term": "Sprint",
+   "meaning": "Two weeks of development work",
+   "german": "Sprint"
+  },
+  {
+   "term": "Sub-portfolio",
+   "meaning": "A part of a client's wealth, for example by bank or family member",
+   "german": "Teilportfolio"
+  },
+  {
+   "term": "Tiered fees",
+   "meaning": "Different percentages for different asset levels",
+   "german": "Staffelgebühren"
+  },
+  {
+   "term": "Time-weighted return (TWR)",
+   "meaning": "The return of the investments, without the effect of deposits and withdrawals",
+   "german": "Zeitgewichtete Rendite"
+  },
+  {
+   "term": "Two-factor login",
+   "meaning": "Logging in with a password plus a second step, such as an app code",
+   "german": "Zwei-Faktor-Anmeldung"
+  }
+ ]
+}
+</script>
+<script>
+const C = JSON.parse(document.getElementById("training-content").textContent);
+const state = { role: "delivery", tab: "lessons", answers: { delivery: {}, sales: {} } };
+const main = document.getElementById("main");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const roleName = () => state.role === "delivery" ? "Delivery" : "Sales";
+
+function deadlineText() {
+  document.getElementById("deadline-text").textContent = state.role === "delivery"
+    ? "Make sure client admins have asked their portal users to set up the second login step. Users without it cannot log in after that date. KB-08 is being updated."
+    : "Portal users need a second login step (an authenticator app or SMS). Users without it cannot log in after that date.";
+}
+
+function lessons() {
+  const todoLabel = state.role === "delivery" ? "What you do" : "What you say";
+  return `<h2>What changes, and what it means for ${roleName()}</h2>
+  <p class="intro">One card per change. Amber cards need action by a date.</p>` +
+  C.lessons.map(l => `
+    <article class="lesson ${l.kind === "breaking" ? "breaking" : l.kind === "deadline" ? "deadline-card" : ""}">
+      <h3>${esc(l.title)} (${esc(l.id)})</h3>
+      ${l.flag ? `<span class="flag">${esc(l.flag)}</span>` : ""}
+      <dl>
+        <dt>What changes</dt><dd>${esc(l.what)}</dd>
+        <dt>Why it matters</dt><dd>${esc(l.why)}</dd>
+        <dt>${todoLabel}</dt><dd class="todo">${esc(state.role === "delivery" ? l.delivery : l.sales)}</dd>
+      </dl>
+      <div class="src">Source: ${esc(l.source)}</div>
+    </article>`).join("");
+}
+
+function quiz() {
+  const qs = C.quiz[state.role], ans = state.answers[state.role];
+  const done = Object.keys(ans).length, right = qs.filter((q, i) => ans[i] === q.correct).length;
+  return `<h2>Quiz for ${roleName()}</h2>
+  <p class="intro">Five questions. Choose one answer; you see right away whether it is correct, and where it comes from.</p>` +
+  qs.map((q, i) => {
+    const a = ans[i];
+    const opts = q.options.map((o, j) => {
+      let cls = "opt";
+      if (a !== undefined && j === q.correct) cls += " right";
+      if (a !== undefined && j === a && a !== q.correct) cls += " wrong";
+      return `<button type="button" class="${cls}" data-q="${i}" data-o="${j}" ${a !== undefined ? "disabled" : ""}>${esc(o)}</button>`;
+    }).join("");
+    const fb = a === undefined ? "" : `<p class="feedback"><b class="${a === q.correct ? "ok" : "no"}">${a === q.correct ? "Correct." : "Not quite."}</b> ${esc(q.explain)} <span class="src">Source: ${esc(q.source)}</span></p>`;
+    return `<div class="qcard"><p class="qtext">${i + 1}. ${esc(q.q)}</p>${opts}${fb}</div>`;
+  }).join("") +
+  `<div class="score"><span>${done === qs.length ? `You answered ${right} of ${qs.length} correctly.` : `${done} of ${qs.length} answered.`}</span>
+   ${done ? `<button type="button" id="reset">Start again</button>` : ""}</div>`;
+}
+
+function practice() {
+  return `<h2>Practice for ${roleName()}</h2>
+  <p class="intro">Questions you may hear this month. Answer them out loud first, then compare with the model answer.</p>` +
+  C.practice[state.role].map(p => `
+    <div class="pcard">
+      <p class="who">${esc(p.who)} asks</p>
+      <p class="ask">“${esc(p.q)}”</p>
+      <details><summary>Show model answer</summary><p>${esc(p.a)}</p></details>
+    </div>`).join("");
+}
+
+function glossary() {
+  return `<h2>Glossary</h2>
+  <p class="intro">The same terms as the team glossary, with the German word for clients in Germany, Austria and Switzerland.</p>
+  <input class="search" id="search" type="search" placeholder="Find a term" aria-label="Find a term">
+  <div class="table-wrap"><table><thead><tr><th>Term</th><th>What it means</th><th>German</th></tr></thead>
+  <tbody id="gloss-body">${glossRows("")}</tbody></table></div>`;
+}
+function glossRows(f) {
+  const rows = C.glossary.filter(g => (g.term + " " + g.meaning + " " + g.german).toLowerCase().includes(f.toLowerCase()));
+  return rows.length ? rows.map(g => `<tr><td>${esc(g.term)}</td><td>${esc(g.meaning)}</td><td>${esc(g.german)}</td></tr>`).join("")
+                     : `<tr><td colspan="3">No term matches. Try a shorter word.</td></tr>`;
+}
+
+function render() {
+  deadlineText();
+  main.innerHTML = { lessons, quiz, practice, glossary }[state.tab]();
+  if (state.tab === "glossary") document.getElementById("search").addEventListener("input", e =>
+    document.getElementById("gloss-body").innerHTML = glossRows(e.target.value));
+}
+
+document.querySelectorAll("[data-role]").forEach(b => b.addEventListener("click", () => {
+  state.role = b.dataset.role;
+  document.querySelectorAll("[data-role]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+  state.tab = b.dataset.tab;
+  document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+  render();
+}));
+main.addEventListener("click", e => {
+  const o = e.target.closest(".opt");
+  if (o) { state.answers[state.role][o.dataset.q] = Number(o.dataset.o); render(); }
+  if (e.target.id === "reset") { state.answers[state.role] = {}; render(); }
+});
+const themeBtn = document.getElementById("theme");
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function themeLabel() { themeBtn.textContent = isDark() ? "Light mode" : "Dark mode"; }
+themeBtn.addEventListener("click", () => { document.documentElement.dataset.theme = isDark() ? "light" : "dark"; themeLabel(); });
+themeLabel();
+render();
+</script>
+</body>
+</html>
