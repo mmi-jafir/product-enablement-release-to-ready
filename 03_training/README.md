@@ -4,6 +4,8 @@
 
 ![The training page](training_page.png)
 
+**Try it live:** [open the training page](https://mmi-jafir.github.io/product-enablement-release-to-ready/03_training/training_environment.html) (works in any browser, on desktop and phone).
+
 ## What is here
 
 | File | What it is |
@@ -15,7 +17,7 @@
 
 ## How to use
 
-Download `training_environment.html` and open it in a browser. Choose Delivery or Sales at the top.
+Open the [live training page](https://mmi-jafir.github.io/product-enablement-release-to-ready/03_training/training_environment.html) and choose Delivery or Sales at the top. Or download `training_environment.html` and open it in a browser; it also works offline.
 
 ```
 python 03_training/check_training_page.py
