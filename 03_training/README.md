@@ -10,7 +10,7 @@
 
 | File | What it is |
 |---|---|
-| [`training_environment.html`](training_environment.html) | The September training page: lessons, quiz, practice questions and glossary, for Delivery and for Sales. One file, works offline, light and dark mode |
+| [`training_environment.html`](https://mmi-jafir.github.io/product-enablement-release-to-ready/03_training/training_environment.html) | The September training page: lessons, quiz, practice questions and glossary, for Delivery and for Sales. One file, works offline, light and dark mode |
 | [`check_training_page.py`](check_training_page.py) | Checks the page against the data, the knowledge base and the glossary |
 | [`training_series_plan.md`](training_series_plan.md) | The rhythm: a digest every release, a 30-minute training every month, office hours for breaking changes, a support review after 30 days |
 | [`prompts/training_content_prompt.md`](prompts/training_content_prompt.md) | The prompt used to draft the content |
